@@ -1,0 +1,18 @@
+{
+  "title": "The Lab Laptop Incident",
+  "story": "Room 302 in Frontier Hall is a lab room that can only be entered by tapping a student ID card. While the professor stepped out for a moment, someone spilled a drink over the professor's laptop and ran off. The drink left on the keyboard is an unusual one. Investigate the café orders, the room's access records, and the witness statements to find out who did it.",
+  "clues": [
+    {
+      "title": "Witness statement",
+      "text": "A witness saw a film-club jacket."
+    },
+    {
+      "title": "Owner's absence",
+      "text": "The owner was away from 14:00 to 14:40."
+    },
+    {
+      "title": "Lab analysis",
+      "text": "A matcha latte was found on the laptop."
+    }
+  ]
+}
