@@ -20,6 +20,7 @@ VALID_META = {
         {"title": "Witness statement", "text": "I saw someone leave."},
         {"title": "Lab analysis", "text": "The drink was green."},
     ],
+    "answer": "Test Culprit",
 }
 SQL_FILES = {
     "schema.sql": "CREATE TABLE t (id INTEGER);",
@@ -55,6 +56,7 @@ def test_valid_case_returns_all_file_contents(tmp_path):
         Clue("Witness statement", "I saw someone leave."),
         Clue("Lab analysis", "The drink was green."),
     )
+    assert case.answer == "Test Culprit"
     assert case.schema_sql == SQL_FILES["schema.sql"]
     assert case.data_sql == SQL_FILES["data.sql"]
     assert case.solution_sql == SQL_FILES["solution.sql"]
@@ -95,9 +97,9 @@ def test_missing_required_key_is_named(tmp_path, key):
     assert key in load_error_message(tmp_path)
 
 
-@pytest.mark.parametrize("key", ["title", "story"])
+@pytest.mark.parametrize("key", ["title", "story", "answer"])
 @pytest.mark.parametrize("bad_value", ["", "   ", 123])
-def test_title_and_story_must_be_non_empty_text(tmp_path, key, bad_value):
+def test_title_and_story_and_answer_must_be_non_empty_text(tmp_path, key, bad_value):
     write_case(tmp_path, meta={**VALID_META, key: bad_value})
     assert key in load_error_message(tmp_path)
 
@@ -115,6 +117,12 @@ def test_title_and_story_must_be_non_empty_text(tmp_path, key, bad_value):
 def test_malformed_clues_are_rejected(tmp_path, bad_clues):
     write_case(tmp_path, meta={**VALID_META, "clues": bad_clues})
     assert "clues" in load_error_message(tmp_path)
+
+
+# The answer must reach #5 exactly as written: no trimming, no case change.
+def test_answer_is_returned_exactly_as_written(tmp_path):
+    write_case(tmp_path, meta={**VALID_META, "answer": " Im Hui-jae "})
+    assert load_case(tmp_path).answer == " Im Hui-jae "
 
 
 # Windows Notepad can save UTF-8 files with a BOM; they must still load.

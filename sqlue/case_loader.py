@@ -12,9 +12,9 @@ from pathlib import Path
 # Files every case folder must contain.
 REQUIRED_FILES = ("case.json", "schema.sql", "data.sql", "solution.sql")
 # Keys every case.json must contain.
-REQUIRED_KEYS = ("title", "story", "clues")
+REQUIRED_KEYS = ("title", "story", "clues", "answer")
 # Keys that must be non-empty strings, at the top level and inside each clue.
-_TEXT_KEYS = ("title", "story")
+_TEXT_KEYS = ("title", "story", "answer")
 _CLUE_KEYS = ("title", "text")
 
 
@@ -40,6 +40,8 @@ class Case:
     title: str
     story: str
     clues: tuple[Clue, ...]
+     # The culprit's name, exactly as in students.name. Must NOT be shown to the player.
+    answer: str
     schema_sql: str
     data_sql: str
     # Reference answer query. Must NOT be shown to the player.
@@ -70,6 +72,7 @@ def load_case(case_dir: str | Path) -> Case:
         title=meta["title"],
         story=meta["story"],
         clues=tuple(Clue(title=c["title"], text=c["text"]) for c in meta["clues"]),
+        answer=meta["answer"],
         schema_sql=_read_text(folder / "schema.sql"),
         data_sql=_read_text(folder / "data.sql"),
         solution_sql=_read_text(folder / "solution.sql"),
