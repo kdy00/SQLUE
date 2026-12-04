@@ -133,7 +133,13 @@ def test_case_json_saved_with_bom_is_readable(tmp_path):
     assert load_case(tmp_path).title == "Test Case"
 
 
-# The real Case 001 folder must load and have the three agreed clues.
+# The real Case 001 folder must load with the values agreed in #2 and #5.
 def test_real_case01_loads_with_three_clues():
     case = load_case(CASE_DIR)
     assert len(case.clues) == 3
+    assert case.title == "The Lab Laptop Incident"
+    assert case.story.strip()
+    assert case.answer == "Im Hui-jae"
+    assert case.schema_sql == (CASE_DIR / "schema.sql").read_text(encoding="utf-8-sig")
+    assert case.data_sql == (CASE_DIR / "data.sql").read_text(encoding="utf-8-sig")
+    assert case.solution_sql == (CASE_DIR / "solution.sql").read_text(encoding="utf-8-sig")
