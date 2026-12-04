@@ -1,12 +1,17 @@
-"""Data checks for Case 001 (issue #8).
+"""Data checks for Case 001 (issues #8 and #13).
 
-These tests load cases/case01/schema.sql and data.sql into an empty
+Most tests load cases/case01/schema.sql and data.sql into an empty
 in-memory SQLite database using only the standard library, so they do
 not depend on the case loader (#3) or the SQL engine (#4).
+test_solution_returns_the_stored_answer is the exception: it uses
+load_case() and CaseDatabase, the same path the game uses.
 """
 
 import sqlite3
 from pathlib import Path
+
+from sqlue.case_loader import load_case
+from sqlue.database import CaseDatabase
 
 import pytest
 
@@ -59,3 +64,17 @@ def test_solution_returns_exactly_one_row(db):
     assert len(rows) == 1, (
         f"solution.sql must return exactly one row (the culprit), got {len(rows)}: {rows}"
     )
+
+def test_solution_returns_the_stored_answer():
+    """solution.sql on the real data returns one row: the name stored in case.json."""
+    case = load_case(CASE_DIR)
+    game_db = CaseDatabase(case.schema_sql, case.data_sql)
+    try:
+        result = game_db.run_query(case.solution_sql)
+    finally:
+        game_db.close()
+
+    assert len(result.rows) == 1, f"expected exactly one row, got {len(result.rows)}"
+    assert "name" in result.columns, f"no 'name' column in {result.columns}"
+    name = result.rows[0][result.columns.index("name")]
+    assert name == case.answer  # exact match: no strip(), no lower()
