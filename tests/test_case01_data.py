@@ -1,6 +1,3 @@
-"""Data checks for Case 001 (issue #8).
-
-These tests load cases/case01/schema.sql and data.sql into an empty
 """Data checks for Case 001 (issues #8 and #13).
 
 Most tests load cases/case01/schema.sql and data.sql into an empty
