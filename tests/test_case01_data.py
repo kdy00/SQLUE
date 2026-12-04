@@ -8,6 +8,9 @@ not depend on the case loader (#3) or the SQL engine (#4).
 import sqlite3
 from pathlib import Path
 
+from sqlue.case_loader import load_case
+from sqlue.database import CaseDatabase
+
 import pytest
 
 CASE_DIR = Path(__file__).resolve().parent.parent / "cases" / "case01"
@@ -59,3 +62,17 @@ def test_solution_returns_exactly_one_row(db):
     assert len(rows) == 1, (
         f"solution.sql must return exactly one row (the culprit), got {len(rows)}: {rows}"
     )
+
+def test_solution_returns_the_stored_answer():
+    """solution.sql on the real data returns one row: the name stored in case.json."""
+    case = load_case(CASE_DIR)
+    game_db = CaseDatabase(case.schema_sql, case.data_sql)
+    try:
+        result = game_db.run_query(case.solution_sql)
+    finally:
+        game_db.close()
+
+    assert len(result.rows) == 1, f"expected exactly one row, got {len(result.rows)}"
+    assert "name" in result.columns, f"no 'name' column in {result.columns}"
+    name = result.rows[0][result.columns.index("name")]
+    assert name == case.answer  # exact match: no strip(), no lower()
