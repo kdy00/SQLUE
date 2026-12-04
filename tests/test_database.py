@@ -12,6 +12,7 @@ import pytest
 from sqlue.case_loader import CaseLoadError
 from sqlue.database import (
     MSG_EMPTY,
+    MSG_FUNCTION_BLOCKED,
     MSG_ONE_QUERY,
     MSG_SELECT_ONLY,
     SQL_ERROR_PREFIX,
@@ -71,6 +72,7 @@ def test_select_with_no_matching_rows_still_returns_columns(db):
         "DELETE FROM students",
         "DROP TABLE students",
         "CREATE TABLE notes (text TEXT)",
+        "WITH x AS (SELECT 1) DELETE FROM students",
     ],
 )
 def test_write_statements_are_rejected_and_data_is_unchanged(db, sql):
@@ -167,10 +169,20 @@ def test_engine_still_works_after_an_error(db):
 
 # Criterion 7: no raw SQLite internals such as "not authorized".
 @pytest.mark.parametrize(
-    "sql", ["DELETE FROM students", "PRAGMA query_only = OFF", "ATTACH ':memory:' AS x"]
+    "sql",
+    [
+        "DELETE FROM students",
+        "PRAGMA query_only = OFF",
+        "ATTACH ':memory:' AS x",
+        "SELECT load_extension('x')",
+    ],
 )
 def test_blocked_messages_hide_sqlite_internals(db, sql):
     assert "not authorized" not in error_message(db, sql)
+
+
+def test_load_extension_is_blocked_with_a_readable_message(db):
+    assert error_message(db, "SELECT load_extension('x')") == MSG_FUNCTION_BLOCKED
 
 
 # Criterion 8: Case 001's solution.sql returns exactly one row.

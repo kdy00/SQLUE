@@ -48,6 +48,7 @@ db.get_schema()  # {"students": ["student_id", "name"], ...}
 - `run_query` raises `QueryError`. `str(error)` can be shown to the player as it is:
   - empty input or only a comment: "Please type a SQL query."
   - a denied action: "Only SELECT queries are allowed."
+  - `load_extension()`: "This function is not allowed." Python keeps extension loading off, so the call would fail anyway, but SQLite's own message for it is "not authorized". The authorizer denies this function by name, which also keeps it blocked if extension loading were ever turned on.
   - two statements in one input: "Please run one query at a time."
   - a syntax error, unknown table or unknown column: "SQL error: " followed by SQLite's own message (for example "SQL error: no such column: nme"), because it tells the player what to fix.
 - If `schema.sql` or `data.sql` fails to run, `CaseDatabase` raises `CaseLoadError` from #3, so the screens handle every loading problem the same way (agreed with the owner of #3).

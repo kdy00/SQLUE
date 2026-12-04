@@ -19,6 +19,7 @@ from sqlue.case_loader import CaseLoadError
 MSG_EMPTY = "Please type a SQL query."
 MSG_SELECT_ONLY = "Only SELECT queries are allowed."
 MSG_ONE_QUERY = "Please run one query at a time."
+MSG_FUNCTION_BLOCKED = "This function is not allowed."
 SQL_ERROR_PREFIX = "SQL error: "
 
 # The only actions the authorizer allows once the protection is on.
@@ -32,6 +33,10 @@ _ALLOWED_ACTIONS = frozenset(
     }
 )
 
+# Functions denied even though function calls are allowed. Python already keeps
+# extension loading off; denying it here also keeps SQLite's raw
+# "not authorized" message from reaching the player.
+_BLOCKED_FUNCTIONS = frozenset({"load_extension"})
 
 class QueryError(Exception):
     """Raised when a player query is blocked or fails.
@@ -62,7 +67,7 @@ class CaseDatabase:
         # Protection: the authorizer is the real guard. query_only is a second
         # layer; the player cannot switch it off because PRAGMA is denied.
         self._conn.execute("PRAGMA query_only = ON")
-        self._blocked = False
+        self._blocked_message = None
         self._conn.set_authorizer(self._authorize)
 
     def run_query(self, sql: str) -> QueryResult:
@@ -71,7 +76,7 @@ class CaseDatabase:
         Raises QueryError with a readable message if the query is blocked
         or fails.
         """
-        self._blocked = False
+        self._blocked_message = None
         try:
             cursor = self._conn.execute(sql)
             rows = cursor.fetchall()
@@ -123,15 +128,19 @@ class CaseDatabase:
         }
 
     def _authorize(self, action, arg1, arg2, db_name, trigger) -> int:
+        # For SQLITE_FUNCTION, arg2 is the function name.
+        if action == sqlite3.SQLITE_FUNCTION and (arg2 or "").lower() in _BLOCKED_FUNCTIONS:
+            self._blocked_message = MSG_FUNCTION_BLOCKED
+            return sqlite3.SQLITE_DENY
         if action in _ALLOWED_ACTIONS:
             return sqlite3.SQLITE_OK
-        self._blocked = True  # remembered so run_query can show MSG_SELECT_ONLY
+        self._blocked_message = MSG_SELECT_ONLY
         return sqlite3.SQLITE_DENY
 
     def _message_for(self, exc: sqlite3.Error) -> str:
-        if self._blocked:
+        if self._blocked_message:
             # SQLite itself only says "not authorized", which is not readable.
-            return MSG_SELECT_ONLY
+            return self._blocked_message
         # sqlite3 has no separate error type for "more than one statement",
         # so the message is checked. The tests run on 3.13 and 3.15 in CI,
         # so a change of this message in a new Python version is noticed.
