@@ -1,7 +1,6 @@
 """Data checks for Case 001 (issue #8).
 
 These tests load cases/case01/schema.sql and data.sql into an empty
-in-memory SQLite database using only the standard library, so they do
 """Data checks for Case 001 (issues #8 and #13).
 
 Most tests load cases/case01/schema.sql and data.sql into an empty
