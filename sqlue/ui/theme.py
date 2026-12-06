@@ -3,7 +3,6 @@
 Only look-and-feel lives here. No game logic.
 """
 
-import tkinter as tk
 import tkinter.font as tkfont
 from tkinter import ttk
 from types import SimpleNamespace
@@ -15,8 +14,8 @@ ROW_ALT = "#fff3cf"  # every second table row
 HEADER = "#ffe28a"  # table header, small buttons
 SELECT = "#ffd9df"  # selected table row (pastel pink)
 BORDER = "#f0d58a"  # thin borders
-ACCENT = "#ffcf5c"  # buttons, tab underline, bubble border
-ACCENT_DARK = "#f5bb35"  # button hover
+ACCENT = "#ffcf5c"  # button background
+ACCENT_DARK = "#f5bb35"  # button hover, tab underline, bubble border, focus border
 TITLE = "#d99100"  # the big SQLUE title
 LABEL = "#8a5a12"  # small headings and active tab
 TEXT = "#4a3b2a"
