@@ -1,8 +1,10 @@
 """Data checks for Case 002 (issue #18).
 
-These tests load cases/case02/schema.sql and data.sql into an empty in-memory
+Most tests load cases/case02/schema.sql and data.sql into an empty in-memory
 SQLite database using only the standard library, so they do not depend on the
 case loader (#3) or the SQL engine (#4).
+test_solution_returns_the_stored_answer is the exception: it uses
+load_case() and CaseDatabase, the same path the game uses (issue #19).
 
 Why they exist: when someone edits the data later (for example adds a red
 herring), it is easy to accidentally create a second correct answer. These
@@ -13,6 +15,9 @@ import sqlite3
 from pathlib import Path
 
 import pytest
+
+from sqlue.case_loader import load_case
+from sqlue.database import CaseDatabase
 
 CASE_DIR = Path(__file__).resolve().parent.parent / "cases" / "case02"
 
@@ -135,3 +140,18 @@ def test_lottery_results_match_lottery_booth(db):
         f"Only in lottery_results: {sorted(in_results - in_booth)}. "
         f"Only in the lottery booth: {sorted(in_booth - in_results)}."
     )
+
+
+def test_solution_returns_the_stored_answer():
+    """solution.sql on the real data returns one row: the name stored in case.json."""
+    case = load_case(CASE_DIR)
+    game_db = CaseDatabase(case.schema_sql, case.data_sql)
+    try:
+        result = game_db.run_query(case.solution_sql)
+    finally:
+        game_db.close()
+
+    assert len(result.rows) == 1, f"expected exactly one row, got {len(result.rows)}"
+    assert "name" in result.columns, f"no 'name' column in {result.columns}"
+    name = result.rows[0][result.columns.index("name")]
+    assert name == case.answer  # exact match: no strip(), no lower()
