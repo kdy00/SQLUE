@@ -89,7 +89,7 @@ The tests cover the case data and the game logic: loading cases, running queries
 - Only one case is currently playable.
 - Progress is not saved; closing the program means starting over.
 - The SQL guide, hints, notepad, and exit screen have not been developed yet.
-- The Tkinter screens have no automated tests; they are checked manually using the procedure in [docs/manual-checks.md](docs/manual-checks.md).
+- The Tkinter screens have no automated tests; they are checked manually when a pull request changes them (see [CONTRIBUTING.md](CONTRIBUTING.md)).
 
 ## Project structure
 
@@ -107,10 +107,6 @@ SQLUE/
 │   ├── ISSUE_TEMPLATE/
 │   └── workflows/
 │       └── ci.yml                   # Runs the tests on Python 3.13 and 3.15 (Tkinter screens excluded)
-│
-├── docs/
-│   ├── design.md                    # Architecture, module interfaces, decision log
-│   └── manual-checks.md             # Manual check procedure for the screens
 │
 ├── cases/                           # Case data, kept separate from the code
 │   └── case01/

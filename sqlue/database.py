@@ -29,7 +29,7 @@ _ALLOWED_ACTIONS = frozenset(
         sqlite3.SQLITE_SELECT,  # a SELECT statement
         sqlite3.SQLITE_READ,  # reading a column of a table
         sqlite3.SQLITE_FUNCTION,  # calling a function such as COUNT or UPPER
-        sqlite3.SQLITE_RECURSIVE,  # WITH RECURSIVE (allowed, see docs/design.md)
+        sqlite3.SQLITE_RECURSIVE,  # WITH RECURSIVE (allowed)
     }
 )
 

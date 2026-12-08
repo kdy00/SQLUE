@@ -119,7 +119,7 @@ python -m pytest
 
 Add `-v` to see the result of each test. Use `python -m pytest` rather than `pytest`, so that the `sqlue` package in the repository root can be imported by the tests.
 
-The automated tests cover the case data and the game logic. They must not import the UI package (`sqlue/ui/`), because the CI machine has no display. Tkinter screens are checked manually; see `docs/manual-checks.md` (TBD).
+The automated tests cover the case data and the game logic. They must not import the UI package (`sqlue/ui/`), because the CI machine has no display. Tkinter screens are checked manually instead: if your pull request changes a screen, run the game with `python -m sqlue`, try the changed screen yourself, and write what you checked and what you saw under **Verification** in the pull request. The reviewer repeats these steps before approving.
 
 ### Continuous integration
 
