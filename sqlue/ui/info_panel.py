@@ -7,7 +7,7 @@ It never receives the answer or the solution query.
 import tkinter as tk
 from dataclasses import dataclass
 from pathlib import Path
-from tkinter import ttk
+from tkinter import ttk, messagebox
 
 from sqlue.ui import theme
 
@@ -167,6 +167,48 @@ class SpeechBubble(tk.Canvas):
         self._text.yview_scroll(step * 3, "units")
         return "break"
 
+class NotesPanel(tk.Frame):
+    """Free-form notes for the player (issue #18).
+
+    The game logic never reads, checks, or changes the notes. Only the
+    Clear button (after confirmation) empties them.
+    """
+
+    def __init__(self, parent, fonts):
+        super().__init__(parent, bg=theme.PANEL)
+
+        # Button first (side="bottom") so it is never pushed out of view.
+        self.clear_button = ttk.Button(
+            self, text="Clear", style="Gold.TButton", command=self.on_clear
+        )
+        self.clear_button.pack(side="bottom", anchor="e", pady=(8, 0))
+
+        body = tk.Frame(self, bg=theme.PANEL)
+        body.pack(side="top", fill="both", expand=True)
+        body.rowconfigure(0, weight=1)
+        body.columnconfigure(0, weight=1)
+
+        self.text = tk.Text(
+            body, width=1, height=6, wrap="word", font=fonts.ui, bg=theme.CARD,
+            fg=theme.TEXT, insertbackground=theme.TEXT, selectbackground=theme.SELECT,
+            relief="flat", padx=10, pady=8, highlightthickness=1,
+            highlightbackground=theme.BORDER, highlightcolor=theme.ACCENT_DARK,
+            undo=True,
+        )
+        scroll = ttk.Scrollbar(
+            body, orient="vertical", command=self.text.yview,
+            style="Sqlue.Vertical.TScrollbar",
+        )
+        self.text.configure(yscrollcommand=scroll.set)
+        self.text.grid(row=0, column=0, sticky="nsew")
+        scroll.grid(row=0, column=1, sticky="ns")
+
+    def on_clear(self):
+        """Empty the notes only if the player confirms."""
+        if messagebox.askyesno(
+            "Clear notes", "Delete all notes? This cannot be undone.", parent=self
+        ):
+            self.text.delete("1.0", "end")
 
 class InfoPanel(tk.Frame):
     """Tabs on top, the rabbit at the bottom, its speech bubble in between."""
@@ -179,13 +221,14 @@ class InfoPanel(tk.Frame):
         self._clue_index = 0
         self._tabs = {}  # name -> (label, underline)
 
-        names = ["Story", "Clues"] + (["Tables"] if info.schema is not None else [])
+        names = ["Story", "Clues"] + (["Tables"] if info.schema is not None else []) + ["Notes"]
         self._build_title(info.title)
         self._build_tab_row(names)
         self._nav = self._build_clue_nav()
         self._rabbit = self._build_rabbit()  # packed at the bottom first
         self.bubble = SpeechBubble(self, fonts)
         self.bubble.pack(side="bottom", pady=(0, 2))
+        self.notes = NotesPanel(self, fonts) # shown only on the Notes tab (#18)
         self.bind("<Configure>", lambda _event: self._update_bubble_limit())
         self.show_tab("Story")
 
@@ -262,6 +305,17 @@ class InfoPanel(tk.Frame):
             underline.configure(bg=theme.ACCENT_DARK if active else theme.PANEL)
 
         self._nav.pack_forget()
+
+        if name == "Notes":
+            # The bubble is hidden; the rabbit stays at the bottom.
+            self.bubble.pack_forget()
+            self.notes.pack(side="top", fill="both", expand=True, padx=16, pady=(8, 12))
+            return
+
+        self.notes.pack_forget()
+        if not self.bubble.winfo_manager():  # coming back from Notes
+            self.bubble.pack(side="bottom", pady=(0, 2))
+                
         if name == "Clues":
             self._nav.pack(fill="x", padx=20, pady=(10, 0))
         self._update_bubble_limit(render=False)  # the nav row changes the free space
