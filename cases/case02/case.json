@@ -1,0 +1,19 @@
+{
+  "title": "The Lost Wallet",
+  "story": "On festival day, a wallet was found on the floor of Frontier Hall. There is no ID card inside, so nobody knows whose it is. The only other thing inside is a note the owner wrote about their day at the festival. Read the note, check the festival's booth records and lottery results, and find the owner so the wallet can be returned.",
+  "clues": [
+    {
+      "title": "Evidence A: Height prize",
+      "text": "From the note: The height prize went to someone who is 182 cm tall. If I had joined that booth, I would have won first place, because I'm taller than the winner."
+    },
+    {
+      "title": "Evidence B: The closed booth",
+      "text": "From the note: One booth closed early because more than 5 students joined it. I wanted to go to that booth, but it was already closed, so I couldn't join."
+    },
+    {
+      "title": "Evidence C: Lottery",
+      "text": "From the note: At the lottery booth, I drew a ticket and won 5th prize."
+    }
+  ],
+  "answer": "Park Yeon-gyeong"
+}
