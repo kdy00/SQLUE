@@ -47,6 +47,24 @@ def db():
     yield conn
     conn.close()
 
+@pytest.mark.parametrize("table", ["booth_participants", "lottery_results"])
+def test_every_student_id_refers_to_existing_student(db, table):
+    (row_count,) = db.execute(f"SELECT COUNT(*) FROM {table}").fetchone()
+    assert row_count > 0, f"{table} is empty, so this check would always pass"
+
+    orphans = db.execute(
+        f"""
+        SELECT t.student_id
+        FROM {table} t
+        LEFT JOIN students s ON t.student_id = s.student_id
+        WHERE s.student_id IS NULL
+        """
+    ).fetchall()
+    assert orphans == [], (
+        f"{table} refers to student_id values that are not in students: "
+        f"{sorted(row[0] for row in orphans)}"
+    )
+
 
 def run_solution(db):
     solution = (CASE_DIR / "solution.sql").read_text(encoding="utf-8")
