@@ -168,7 +168,7 @@ class SpeechBubble(tk.Canvas):
         return "break"
 
 class NotesPanel(tk.Frame):
-    """Free-form notes for the player (issue #18).
+    """Free-form notes for the player (issue #28).
 
     The game logic never reads, checks, or changes the notes. Only the
     Clear button (after confirmation) empties them.
@@ -206,7 +206,7 @@ class NotesPanel(tk.Frame):
     def on_clear(self):
         """Empty the notes only if the player confirms."""
         if messagebox.askyesno(
-            "Clear notes", "Delete all notes? This cannot be undone.", parent=self
+            "Clear notes", "Delete all notes?", parent=self
         ):
             self.text.delete("1.0", "end")
 
@@ -228,7 +228,7 @@ class InfoPanel(tk.Frame):
         self._rabbit = self._build_rabbit()  # packed at the bottom first
         self.bubble = SpeechBubble(self, fonts)
         self.bubble.pack(side="bottom", pady=(0, 2))
-        self.notes = NotesPanel(self, fonts) # shown only on the Notes tab (#18)
+        self.notes = NotesPanel(self, fonts) # shown only on the Notes tab (#28)
         self.bind("<Configure>", lambda _event: self._update_bubble_limit())
         self.show_tab("Story")
 
