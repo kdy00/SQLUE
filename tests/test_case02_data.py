@@ -22,8 +22,10 @@ EXPECTED_STUDENT_COUNT = 27
 # Decision 2 in #16: a booth is closed when MORE than 5 students joined.
 CLOSING_THRESHOLD = 5
 
-# Highest height among height-prize participants. The wallet owner must be
-# taller than this, so condition (2) is implied by condition (1) (Decision 7).
+# Highest height among height-prize participants. It must be exactly 182:
+# solution.sql ("taller than 182") and the clue text use this value.
+# The wallet owner must be taller than this, so condition (2) is implied
+# by condition (1) (Decision 7).
 MAX_HEIGHT_PRIZE_HEIGHT = 182
 
 # Red herrings: each one meets some, but not all, of the four conditions.
@@ -78,7 +80,7 @@ def test_exactly_one_booth_is_closed(db):
     )
 
 
-def test_height_prize_participants_are_at_most_182_cm(db):
+def test_tallest_height_prize_participant_is_182_cm(db):
     (tallest,) = db.execute(
         "SELECT MAX(s.height) FROM students s "
         "JOIN booth_participants b ON b.student_id = s.student_id "
