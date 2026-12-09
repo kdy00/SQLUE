@@ -5,18 +5,22 @@ running queries is done by the SQL engine (#4, ``database.py``) and checking
 answers is done by ``game.py`` (#5). The window must not run SQL or compare
 answers itself.
 
-Look and feel is in ``theme.py``. The optional left panel (story, clues,
-tables) is in ``info_panel.py``; without ``info`` the window shows only the
-query, result and answer areas.
+Look and feel is in ``theme.py``. The left panel (story, clues, tables) is in
+``info_panel.py``.
+
+Which case is shown is decided by ``CaseProgress`` (#15, ``case_progress.py``).
+This window never reads case files; after "Next case" it asks the progress
+object for the new case and database again (#26).
 """
 
 import tkinter as tk
 from tkinter import ttk
 
+from sqlue.case_loader import CaseLoadError
 from sqlue.database import QueryError
 from sqlue.game import check_answer
 from sqlue.ui import theme
-from sqlue.ui.info_panel import InfoPanel
+from sqlue.ui.info_panel import CaseInfo, InfoPanel
 
 WINDOW_TITLE = "SQLUE"
 WINDOW_SIZE = "1140x740"
@@ -25,6 +29,13 @@ WINDOW_SIZE = "1140x740"
 EMPTY_ANSWER_MESSAGE = "Please enter the exact name."
 CORRECT_MESSAGE = "Correct! You found the culprit."
 WRONG_MESSAGE = "Incorrect. Try again."
+ALL_SOLVED_MESSAGE = "Correct! You solved every case. Thanks for playing!" 
+NEXT_CASE_FAILED_MESSAGE = "{error}"
+
+
+def case_info(case, db):
+    """What the left panel may show: never the answer or the solution."""
+    return CaseInfo(case.title, case.story, case.clues, db.get_schema())
 
 
 class MainWindow:
@@ -32,16 +43,16 @@ class MainWindow:
 
     Args:
         root: the Tk root to draw into.
-        db: the SQL engine from #4. Needs ``run_query(sql)``, which returns an
-            object with ``columns`` and ``rows`` or raises ``QueryError``.
-        answer: the culprit's name, passed on to ``check_answer`` (#5).
-        info: optional ``CaseInfo`` (story, clues, tables) for the left panel.
+        progress: a ``CaseProgress`` (#15). The window reads ``progress.database``
+            (the SQL engine from #4) and ``progress.current_case`` each time it
+            needs them, and does not keep them in its own variables: both
+            objects are replaced by ``advance()``, and the old database is closed.
     """
 
-    def __init__(self, root, db, answer, info=None):
+    def __init__(self, root, progress):
         self._root = root
-        self._db = db
-        self._answer = answer
+        self._progress = progress
+        self._solved = False  # True after a correct answer, until "Next case" is pressed
 
         root.title(WINDOW_TITLE)
         root.geometry(WINDOW_SIZE)
@@ -49,9 +60,10 @@ class MainWindow:
         theme.apply_style(root)
         self._fonts = theme.load_fonts(root)
 
-        if info is not None:
-            self.info_panel = InfoPanel(root, self._fonts, info)
-            self.info_panel.pack(side="left", fill="y")
+        self.info_panel = InfoPanel(
+            root, self._fonts, case_info(progress.current_case, progress.database)
+        )
+        self.info_panel.pack(side="left", fill="y")
         main = tk.Frame(root, bg=theme.BG)
         main.pack(side="left", fill="both", expand=True, padx=24, pady=18)
 
@@ -137,6 +149,10 @@ class MainWindow:
             row, text="Submit", style="Gold.TButton", command=self.on_submit
         )
         self.submit_button.pack(side="left", padx=(10, 0))
+        # Created now, shown only after a correct answer when a next case exists (#26).
+        self.next_button = ttk.Button(
+            row, text="Next case", style="Gold.TButton", command=self.on_next_case
+        )
 
         self.answer_status = tk.Label(
             parent, text="", font=self._fonts.ui_bold, bg=theme.BG, fg=theme.MUTED,
@@ -158,7 +174,7 @@ class MainWindow:
         # The text goes to the engine as typed; empty input is handled by #4.
         sql = self.query_text.get("1.0", "end-1c")
         try:
-            result = self._db.run_query(sql)
+            result = self._progress.database.run_query(sql)  # read again: replaced by advance()
         except QueryError as error:
             self._clear_table()  # do not leave an old result next to an error
             self._set_status(self.query_status, str(error), theme.ERROR)
@@ -176,12 +192,53 @@ class MainWindow:
             self._set_status(self.answer_status, EMPTY_ANSWER_MESSAGE, theme.ERROR)
             return
 
-        if check_answer(text, self._answer):
-            self._set_status(self.answer_status, CORRECT_MESSAGE, theme.OK)
+        if check_answer(text, self._progress.current_case.answer):
+            self._solved = True
+            if self._progress.has_next():
+                self._set_status(self.answer_status, CORRECT_MESSAGE, theme.OK)
+                self._show_next_button()
+            else:
+                self._set_status(self.answer_status, ALL_SOLVED_MESSAGE, theme.OK)
         else:
+            self._solved = False
+            self._hide_next_button()  # e.g. a correct answer was edited into a wrong one
             self._set_status(self.answer_status, WRONG_MESSAGE, theme.ERROR)
 
+    def on_next_case(self):
+        """Load the next case and redraw the whole screen for it (#26)."""
+        if not self._solved:  # a late second click must not skip a case
+            return
+        self._solved = False
+        self._hide_next_button()
+        try:
+            self._progress.advance()
+        except CaseLoadError as error:
+            # advance() left the current case unchanged, so the player can try again.
+            self._solved = True
+            self._show_next_button()
+            self._set_status(
+                self.answer_status, NEXT_CASE_FAILED_MESSAGE.format(error=error), theme.ERROR
+            )
+            return
+        self._refresh_case()
+
     # --- helpers ---------------------------------------------------------
+
+    def _refresh_case(self):
+        """Clear everything of the old case and show the current one."""
+        case = self._progress.current_case  # read again: advance() replaced it
+        self.info_panel.show_case(case_info(case, self._progress.database))
+        self.query_text.delete("1.0", "end")
+        self._clear_table()
+        self._set_status(self.query_status, "", theme.MUTED)
+        self.answer_entry.delete(0, "end")
+        self._set_status(self.answer_status, "", theme.MUTED)
+
+    def _show_next_button(self):
+        self.next_button.pack(side="left", padx=(10, 0))
+
+    def _hide_next_button(self):
+        self.next_button.pack_forget()
 
     def _show_result(self, columns, rows):
         """Replace the table content with the given columns and rows."""
@@ -206,8 +263,8 @@ class MainWindow:
         label.configure(text=message, fg=color)
 
 
-def run(db, answer, info=None):
+def run(progress):
     """Open the main window and block until it is closed."""
     root = tk.Tk()
-    MainWindow(root, db, answer, info)
+    MainWindow(root, progress)
     root.mainloop()
