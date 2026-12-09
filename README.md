@@ -168,6 +168,10 @@ Industrial Engineering (ITM), Seoul National University of Science and Technolog
 | Kim Yun | Case data (#2), answer checking (#5), clue and table screens (#7) | [@yuoonnu](https://github.com/yuoonnu) |
 | Jeong Yeon ji | Case loader (#3), main screen (#6) | [@jyg061201-cyber](https://github.com/jyg061201-cyber) |
 
+## Image credits
+
+The rabbit mascot images in `sqlue/ui/assets/` were generated for this project with Google Gemini (Nano Banana); they are not hand-drawn. Images made entirely by AI may not be protected by copyright in some countries, so we cannot promise that the MIT License covers these two files. Please check this before reusing them outside this project.
+
 ## License
 
 This project is released under the [MIT License](LICENSE).
