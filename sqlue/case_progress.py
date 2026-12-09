@@ -1,7 +1,7 @@
-"""Case progression: tracks which case the player is on (issue #15).
+"""Case progression: tracks which case the player is on (issue 15).
 
 This module only decides which case comes next. Reading files is the case
-loader's job (#3), running queries is the engine's job (#4), and the screen
+loader's job (issue 3), running queries is the engine's job (issue 4), and the screen
 is not touched here. It must not import Tkinter.
 """
 
@@ -69,3 +69,4 @@ class CaseProgress:
         except CaseLoadError as exc:
             raise CaseLoadError(f"Case '{case_id}' could not be loaded: {exc}") from exc
         return case, db
+    

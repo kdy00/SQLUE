@@ -116,6 +116,7 @@ def test_default_order_starts_at_case01():
     finally:
         progress.close()
 
+
 def test_real_cases_advance_from_case01_to_case02():
     progress = CaseProgress()
     try:
@@ -129,3 +130,15 @@ def test_real_cases_advance_from_case01_to_case02():
         assert progress.has_next() is False
     finally:
         progress.close()
+
+def test_missing_case_folder_error_names_the_case(make_progress):
+    progress = make_progress(["caseA", "caseZ"])
+    with pytest.raises(CaseLoadError, match="Case 'caseZ' could not be loaded"):
+        progress.advance()
+
+
+def test_missing_case_file_error_names_the_case(cases_dir, make_progress):
+    (cases_dir / "caseB" / "case.json").unlink()  # delete one required file
+    progress = make_progress(["caseA", "caseB"])
+    with pytest.raises(CaseLoadError, match="Case 'caseB' could not be loaded"):
+        progress.advance()
