@@ -29,8 +29,8 @@ WINDOW_SIZE = "1140x740"
 EMPTY_ANSWER_MESSAGE = "Please enter the exact name."
 CORRECT_MESSAGE = "Correct! You found the culprit."
 WRONG_MESSAGE = "Incorrect. Try again."
-ALL_SOLVED_MESSAGE = "Correct! You solved every case. Thanks for playing!"  # needs team confirmation (#26)
-NEXT_CASE_FAILED_MESSAGE = "Could not load the next case: {error}"
+ALL_SOLVED_MESSAGE = "Correct! You solved every case. Thanks for playing!" 
+NEXT_CASE_FAILED_MESSAGE = "{error}"
 
 
 def case_info(case, db):
