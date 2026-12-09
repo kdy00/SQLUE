@@ -298,6 +298,13 @@ class InfoPanel(tk.Frame):
 
     # --- behavior --------------------------------------------------------
 
+    def show_case(self, info):
+        """Replace everything shown about the old case with the new case (#26)."""
+        self._info = info
+        self._clue_index = 0  # the first clue of the new case, not a position from the old one
+        self._title_label.configure(text=info.title)
+        self.show_tab("Story")  # redraws the bubble from the new info
+
     def show_tab(self, name):
         for tab_name, (label, underline) in self._tabs.items():
             active = tab_name == name
