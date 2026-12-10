@@ -1,5 +1,3 @@
-<!-- TODO: Replace every [TBD] item with the team's final decision, then delete this comment. -->
-
 # SQLUE
 > Track down the culprit by following the traces left in a database, one SQL query at a time.
 
@@ -31,10 +29,11 @@ This game lets players experience SQL not as **syntax to memorize** but as **a t
 
 - SQL guide (a cheat sheet for `SELECT`, `WHERE`, `JOIN`, and more)
 - Step-by-step hints
-- Notepad for writing down clues
 - Exit to the title / case selection screen
 
-## Case preview — Case #01
+## Case preview
+
+### Case 01 — The Lab Laptop Incident
 
 > Room 302 in Frontier Hall is a lab room that can only be entered by tapping a student ID card. While the professor stepped out for a moment, someone spilled a drink over the professor's laptop and ran off. The drink left on the keyboard is an unusual one. Investigate the café orders, the room's access records, and the witness statements to find out who did it.
 
@@ -44,6 +43,16 @@ This game lets players experience SQL not as **syntax to memorize** but as **a t
 | `room_access_log` | `student_id`, `access_time` | Room 302 entry records |
 | `club_membership` | `student_id`, `club` | Each student's club |
 | `cafe_purchases` | `student_id`, `item` | Café purchase records |
+
+### Case 02 — The Lost Wallet
+
+> On the day of the school festival, a wallet with no owner was found in Frontier Hall, along with some notes. Read the notes, query the festival records, and find out who it belongs to.
+
+| Table | Columns | Contents |
+|---|---|---|
+| `students` | `student_id`, `name`, `height` | All suspects |
+| `booth_participants` | `student_id`, `booth` | Festival booth participation |
+| `lottery_results` | `student_id`, `prize_rank` | Lottery results |
 
 ## Setup and run
 
@@ -82,13 +91,12 @@ The tests cover the case data and the game logic: loading cases, running queries
 5. Use what you find to narrow down the suspects with further queries.
 6. When you have identified the culprit, enter their name in the accusation box and submit.
 
-<!-- TODO: Add a first example query and a screenshot once the data and screen are finished. -->
+![alt text](image.png)
 
 ## Current limitations
 
-- Only one case is currently playable.
 - Progress is not saved; closing the program means starting over.
-- The SQL guide, hints, notepad, and exit screen have not been developed yet.
+- The SQL guide, hints and exit screen have not been developed yet.
 - The Tkinter screens have no automated tests; they are checked manually when a pull request changes them (see [CONTRIBUTING.md](CONTRIBUTING.md)).
 
 ## Project structure
@@ -109,7 +117,13 @@ SQLUE/
 │       └── ci.yml                   # Runs the tests on Python 3.13 and 3.15 (Tkinter screens excluded)
 │
 ├── cases/                           # Case data, kept separate from the code
-│   └── case01/
+│   ├── case01/
+│   │   ├── schema.sql               # Table definitions
+│   │   ├── data.sql                 # Evidence data
+│   │   ├── solution.sql             # Reference solution, used by the data test
+│   │   └── case.json                # Introduction, hints, answer information
+│   │ 
+│   └── case02/
 │       ├── schema.sql               # Table definitions
 │       ├── data.sql                 # Evidence data
 │       ├── solution.sql             # Reference solution, used by the data test
@@ -123,13 +137,18 @@ SQLUE/
 │   ├── game.py                      # Game state and answer checking (no UI code)
 │   └── ui/
 │       ├── __init__.py
-│       └── app.py                   # Tkinter screens and event wiring only
+│       ├── app.py                   # Main window layout, query editor, results table, and event wiring
+│       ├── info_panel.py            # Left panel: Story, Clues, Tables, and Notes tabs
+│       └── theme.py                 # Colors, fonts, and shared styling constants
 │
 └── tests/
-    ├── test_case01_data.py          # Case 001 data and solution.sql check
+    ├── test_case01_data.py          # Case 01 data and solution.sql check
+    ├── test_case02_data.py          # Case 02 data and solution.sql check
     ├── test_case_loader.py
     ├── test_database.py             # Includes tests for blocking data-modifying queries
-    └── test_game.py
+    ├── test_game.py
+    ├── test_case_progress.py
+    └── test_full_flow.py
 ```
 
 Game logic (`case_loader.py`, `database.py`, `game.py`) does not depend on the user interface, so it can be tested without opening a window.
@@ -161,12 +180,11 @@ Bug reports and suggestions are welcome.
 
 Industrial Engineering (ITM), Seoul National University of Science and Technology · Open Source Software team project
 
-
 | Name | Main responsibilities | GitHub |
 |---|---|---|
-| Kim Dong yeon | Repository setup (#1), SQL execution engine (#4), CI workflow (#8) | [@kdy00](https://github.com/kdy00) |
-| Kim Yun | Case data (#2), answer checking (#5), clue and table screens (#7) | [@yuoonnu](https://github.com/yuoonnu) |
-| Jeong Yeon ji | Case loader (#3), main screen (#6) | [@jyg061201-cyber](https://github.com/jyg061201-cyber) |
+| Kim Dong yeon | Repository setup (#1), SQL execution engine (#4), CI workflow (#8), Case 002 storyline (#16), Case 002 case file (#19), case transition verification (#27) | [@kdy00](https://github.com/kdy00) |
+| Kim Yun | Case 001 data (#2), answer checking (#5), clue and table view (#7, merged into #6), tests for answer checking (#13), Case 002 data (#17), case transition logic (#25), notes (#28) | [@yuoonnu](https://github.com/yuoonnu) |
+| Jeong Yeon ji | Case loader (#3), main screen (#6), Case 002 tests (#18), image replacement (#23), case transition UI (#26) | [@jyg061201-cyber](https://github.com/jyg061201-cyber) |
 
 ## Image credits
 
@@ -175,7 +193,5 @@ The rabbit mascot images in `sqlue/ui/assets/` were generated for this project w
 ## License
 
 This project is released under the [MIT License](LICENSE).
-
-<!-- TODO: Confirm that this reason matches the team's reason for choosing MIT. -->
 
 **Why MIT:** We want students learning SQL to be able to use the game freely and adapt it for course materials or other learning tools. MIT is a short, permissive license that allows use, modification, and redistribution as long as the copyright notice is kept, which fits this goal.
