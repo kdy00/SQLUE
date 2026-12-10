@@ -1,8 +1,11 @@
 """Full flow check: case 001 -> case 002 in the real game order (issue #27).
 
 Each case already has its own data test. This file checks the combined path
-the game uses (CaseProgress -> CaseDatabase -> check_answer), so a problem
-such as case 001's database staying connected after "Next case" is caught.
+the game uses (CaseProgress -> CaseDatabase -> check_answer): the case order,
+each solution.sql matching its answer, an earlier answer being judged wrong
+on a later case, and case 002's database not containing case 001's tables.
+Closing the old database after "Next case" is covered by
+tests/test_case_progress.py::test_old_database_is_closed_after_advance.
 """
 
 import pytest
