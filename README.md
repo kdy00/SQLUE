@@ -126,7 +126,7 @@ SQLUE/
 │   └── workflows/
 │       └── ci.yml                   # Runs the tests on Python 3.13 and 3.15 (Tkinter screens excluded)
 │
-├── docs
+├── docs/
 │   └── SQLUE_main_screen.png
 │
 ├── cases/                           # Case data, kept separate from the code
