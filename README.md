@@ -91,7 +91,7 @@ The tests cover the case data and the game logic: loading cases, running queries
 5. Use what you find to narrow down the suspects with further queries.
 6. When you have identified the culprit, enter their name in the accusation box and submit.
 
-![alt text](image.png)
+![alt text](SQLUE_main_screen.png)
 
 ## Current limitations
 
