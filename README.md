@@ -24,6 +24,8 @@ This game lets players experience SQL not as **syntax to memorize** but as **a t
 - **Clue file**: read the case overview and witness statements
 - **Accusation**: enter the culprit's name and get a correct/incorrect verdict
 - **SELECT only**: only `SELECT` queries can be run; queries that modify data (such as `INSERT` or `DROP`) are blocked
+- **Notes**: write down clues in the Notes tab while you investigate
+- **Next case**: after a correct answer, move on to the next case (two cases, played in order)
 
 ### Planned after the minimum usable version
 
@@ -87,17 +89,25 @@ The tests cover the case data and the game logic: loading cases, running queries
 1. Start the game. The case introduction appears.
 2. Read the clue file to learn what happened and what the witnesses saw.
 3. Open the schema viewer to see which tables and columns are available.
-4. Type a query into the query editor and press Run to examine the evidence.
-5. Use what you find to narrow down the suspects with further queries.
-6. When you have identified the culprit, enter their name in the accusation box and submit.
+4. Type a query into the query editor and press **Run** to examine the evidence. For example, to see everyone involved:
 
-![alt text](SQLUE_main_screen.png)
+   ```sql
+   SELECT * FROM students;
+   ```
+
+5. Use what you find to narrow down the suspects with further queries.
+6. When you have identified the culprit, type their full name in the **Culprit's Name** box and press **Submit**.
+7. If the answer is correct, the **Next case** button appears and takes you to the next case.
+
+![SQLUE main screen: query editor, result table and clue panel](docs/SQLUE_main_screen.png)
 
 ## Current limitations
 
 - Progress is not saved; closing the program means starting over.
 - The SQL guide, hints and exit screen have not been developed yet.
 - The Tkinter screens have no automated tests; they are checked manually when a pull request changes them (see [CONTRIBUTING.md](CONTRIBUTING.md)).
+- Queries have no time limit. `WITH RECURSIVE` is allowed, so a recursive query that never ends freezes the window until the program is closed.
+- The culprit's name must match exactly, including spelling and spacing.
 
 ## Project structure
 
@@ -116,30 +126,35 @@ SQLUE/
 │   └── workflows/
 │       └── ci.yml                   # Runs the tests on Python 3.13 and 3.15 (Tkinter screens excluded)
 │
+├── docs
+│   └── SQLUE_main_screen.png
+│
 ├── cases/                           # Case data, kept separate from the code
 │   ├── case01/
 │   │   ├── schema.sql               # Table definitions
 │   │   ├── data.sql                 # Evidence data
 │   │   ├── solution.sql             # Reference solution, used by the data test
-│   │   └── case.json                # Introduction, hints, answer information
+│   │   └── case.json                # Title, story, clues, and answer
 │   │ 
 │   └── case02/
 │       ├── schema.sql               # Table definitions
 │       ├── data.sql                 # Evidence data
 │       ├── solution.sql             # Reference solution, used by the data test
-│       └── case.json                # Introduction, hints, answer information
+│       └── case.json                # Title, story, clues, and answer
 │
 ├── sqlue/                           # Game package (no src/ layout)
 │   ├── __init__.py
 │   ├── __main__.py                  # Entry point for python -m sqlue
 │   ├── case_loader.py               # Reads cases from cases/ (no UI code)
+│   ├── case_progress.py             # Tracks which case the player is on and moves to the next one (no UI code)
 │   ├── database.py                  # Creates the database and runs queries (no UI code)
 │   ├── game.py                      # Game state and answer checking (no UI code)
 │   └── ui/
 │       ├── __init__.py
 │       ├── app.py                   # Main window layout, query editor, results table, and event wiring
 │       ├── info_panel.py            # Left panel: Story, Clues, Tables, and Notes tabs
-│       └── theme.py                 # Colors, fonts, and shared styling constants
+│       ├── theme.py                 # Colors, fonts, and shared styling constants
+│       └── assets/                  # Mascot images used by the UI
 │
 └── tests/
     ├── test_case01_data.py          # Case 01 data and solution.sql check
@@ -151,7 +166,7 @@ SQLUE/
     └── test_full_flow.py
 ```
 
-Game logic (`case_loader.py`, `database.py`, `game.py`) does not depend on the user interface, so it can be tested without opening a window.
+Game logic (`case_loader.py`, `case_progress.py`, `database.py`, `game.py`) does not depend on the user interface, so it can be tested without opening a window.
 
 ## How we work
 
@@ -182,13 +197,17 @@ Industrial Engineering (ITM), Seoul National University of Science and Technolog
 
 | Name | Main responsibilities | GitHub |
 |---|---|---|
-| Kim Dong yeon | Repository setup (#1), SQL execution engine (#4), CI workflow (#8), Case 002 storyline (#16), Case 002 case file (#19), case transition verification (#27) | [@kdy00](https://github.com/kdy00) |
-| Kim Yun | Case 001 data (#2), answer checking (#5), clue and table view (#7, merged into #6), tests for answer checking (#13), Case 002 data (#17), case transition logic (#25), notes (#28) | [@yuoonnu](https://github.com/yuoonnu) |
-| Jeong Yeon ji | Case loader (#3), main screen (#6), Case 002 tests (#18), image replacement (#23), case transition UI (#26) | [@jyg061201-cyber](https://github.com/jyg061201-cyber) |
+| Kim Dong yeon | Repository setup (#1), SQL execution engine (#4), CI workflow (#8), Case 02 storyline (#16), Case 02 case file (#19), case transition verification (#27) | [@kdy00](https://github.com/kdy00) |
+| Kim Yun | Case 01 data (#2), answer checking (#5), clue and table view (#7, merged into #6), tests for answer checking (#13), Case 02 data (#17), case transition logic (#25), notes (#28) | [@yuoonnu](https://github.com/yuoonnu) |
+| Jeong Yeon ji | Case loader (#3), main screen (#6), Case 02 tests (#18), image replacement (#23), case transition UI (#26) | [@jyg061201-cyber](https://github.com/jyg061201-cyber) |
 
 ## Image credits
 
 The rabbit mascot images in `sqlue/ui/assets/` were generated for this project with Google Gemini (Nano Banana); they are not hand-drawn. Images made entirely by AI may not be protected by copyright in some countries, so we cannot promise that the MIT License covers these two files. Please check this before reusing them outside this project.
+
+## Reused libraries
+
+The game uses only the Python standard library (`tkinter`, `sqlite3`). For development, we use [pytest](https://docs.pytest.org/) (MIT License).
 
 ## License
 
